@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/preferences_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/event_card.dart';
 
@@ -43,7 +44,9 @@ class _MessageTemplate {
 }
 
 class IdeasScreen extends StatefulWidget {
-  const IdeasScreen({super.key});
+  const IdeasScreen({super.key, required this.prefs});
+
+  final PreferencesStore prefs;
 
   @override
   State<IdeasScreen> createState() => _IdeasScreenState();
@@ -224,6 +227,7 @@ class _IdeasScreenState extends State<IdeasScreen> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
+    final preferredCategory = widget.prefs.preferredGiftCategory;
     final filtered = _ideas.where((idea) {
       final occasionMatch = _selectedOccasion == 'All' || idea.occasion == _selectedOccasion;
       final relMatch =
@@ -232,6 +236,11 @@ class _IdeasScreenState extends State<IdeasScreen> {
     }).toList();
 
     final categories = filtered.map((e) => e.category).toSet().toList();
+    categories.sort((a, b) {
+      if (a == preferredCategory) return -1;
+      if (b == preferredCategory) return 1;
+      return a.compareTo(b);
+    });
 
     return SafeArea(
       child: ListView(
@@ -291,7 +300,7 @@ class _IdeasScreenState extends State<IdeasScreen> {
                 EventCard(
                   title: idea.title,
                   dateLabel: idea.subtitle,
-                  daysLeft: 'Suggestion',
+                  daysLeft: idea.category == preferredCategory ? 'Recommended' : 'Suggestion',
                   category: '${idea.occasion} • ${idea.relationship}',
                   icon: idea.icon,
                   pastelColor: idea.pastelColor,

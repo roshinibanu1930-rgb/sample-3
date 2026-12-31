@@ -5,14 +5,20 @@ class PreferencesStore extends ChangeNotifier {
   static const _defaultReminderKey = 'eventecho_default_reminder_days';
   static const _notificationsEnabledKey = 'eventecho_notifications_enabled';
   static const _displayNameKey = 'eventecho_display_name';
+  static const _giftCategoryKey = 'eventecho_preferred_gift_category';
+  static const _messageStyleKey = 'eventecho_preferred_message_style';
 
   int _defaultReminderDays = 3;
   bool _notificationsEnabled = true;
   String _displayName = 'EventEcho User';
+  String _preferredGiftCategory = 'All';
+  String _preferredMessageStyle = 'Warm';
 
   int get defaultReminderDays => _defaultReminderDays;
   bool get notificationsEnabled => _notificationsEnabled;
   String get displayName => _displayName;
+  String get preferredGiftCategory => _preferredGiftCategory;
+  String get preferredMessageStyle => _preferredMessageStyle;
 
   Future<void> load() async {
     try {
@@ -20,9 +26,49 @@ class PreferencesStore extends ChangeNotifier {
       _defaultReminderDays = prefs.getInt(_defaultReminderKey) ?? 3;
       _notificationsEnabled = prefs.getBool(_notificationsEnabledKey) ?? true;
       _displayName = prefs.getString(_displayNameKey) ?? 'EventEcho User';
+      _preferredGiftCategory = prefs.getString(_giftCategoryKey) ?? 'All';
+      _preferredMessageStyle = prefs.getString(_messageStyleKey) ?? 'Warm';
       notifyListeners();
     } catch (_) {
       // Keep defaults if local storage cannot be read.
+    }
+  }
+
+  Future<bool> setPreferredGiftCategory(String category) async {
+    final prev = _preferredGiftCategory;
+    _preferredGiftCategory = category;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final ok = await prefs.setString(_giftCategoryKey, category);
+      if (!ok) {
+        _preferredGiftCategory = prev;
+        notifyListeners();
+      }
+      return ok;
+    } catch (_) {
+      _preferredGiftCategory = prev;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> setPreferredMessageStyle(String style) async {
+    final prev = _preferredMessageStyle;
+    _preferredMessageStyle = style;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final ok = await prefs.setString(_messageStyleKey, style);
+      if (!ok) {
+        _preferredMessageStyle = prev;
+        notifyListeners();
+      }
+      return ok;
+    } catch (_) {
+      _preferredMessageStyle = prev;
+      notifyListeners();
+      return false;
     }
   }
 

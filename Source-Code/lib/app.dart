@@ -67,7 +67,7 @@ class _EventEchoHomeShellState extends State<_EventEchoHomeShell> {
       ),
       CalendarScreen(store: _store),
       EventsScreen(store: _store),
-      const IdeasScreen(),
+      IdeasScreen(prefs: _prefs),
       ProfileScreen(prefs: _prefs, store: _store),
     ];
 

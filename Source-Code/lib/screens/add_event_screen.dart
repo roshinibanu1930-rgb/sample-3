@@ -98,6 +98,7 @@ class _AddEventScreenState extends State<AddEventScreen> {
       ),
       body: Form(
         key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           children: [
@@ -111,8 +112,12 @@ class _AddEventScreenState extends State<AddEventScreen> {
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Please enter a name';
+                final trimmed = value?.trim() ?? '';
+                if (trimmed.isEmpty) {
+                  return 'Please enter the person\'s name';
+                }
+                if (trimmed.length < 2) {
+                  return 'Name must be at least 2 characters';
                 }
                 return null;
               },
@@ -205,7 +210,7 @@ class _AddEventScreenState extends State<AddEventScreen> {
             ),
             const SizedBox(height: 24),
             SizedBox(
-              height: 50,
+              height: 52,
               child: FilledButton.icon(
                 onPressed: _save,
                 icon: const Icon(Icons.check),

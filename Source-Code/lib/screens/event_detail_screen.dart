@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/event_item.dart';
@@ -26,6 +27,76 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   void initState() {
     super.initState();
     _event = widget.event;
+  }
+
+  String _suitableMessage() => switch (_event.occasionType) {
+        OccasionType.birthday =>
+          'Happy Birthday, ${_event.name}! Wishing you a wonderful day filled with laughter, love, and joyful moments ahead.',
+        OccasionType.anniversary =>
+          'Happy Anniversary, ${_event.name}! Celebrating another wonderful year of love and cherished memories together.',
+        OccasionType.custom =>
+          'Wishing you the very best on your ${_event.displayOccasion}, ${_event.name}! So happy to celebrate this special moment with you.',
+      };
+
+  List<String> _giftSuggestions() => switch (_event.occasionType) {
+        OccasionType.birthday => [
+            'Scented candle set (Suggestion)',
+            'Handwritten card & favorite treats (Suggestion)',
+            'Personalized mug or journal (Suggestion)',
+          ],
+        OccasionType.anniversary => [
+            'Photo memory album (Suggestion)',
+            'Dinner voucher for two (Suggestion)',
+            'Fresh bouquet & keepsake note (Suggestion)',
+          ],
+        OccasionType.custom => [
+            'Custom desk plant (Suggestion)',
+            'Gift card to a favorite café (Suggestion)',
+            'Thoughtful congratulatory card (Suggestion)',
+          ],
+      };
+
+  Future<void> _copyMessage() async {
+    await Clipboard.setData(ClipboardData(text: _suitableMessage()));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Copied message for ${_event.name}!'),
+        backgroundColor: AppTheme.primaryPurple,
+      ),
+    );
+  }
+
+  void _showGiftIdeas() {
+    final ideas = _giftSuggestions();
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: AppTheme.surfaceWhite,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Gift Ideas for ${_event.name}',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 12),
+            for (final idea in ideas)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.card_giftcard_outlined, color: AppTheme.primaryPurple),
+                title: Text(idea),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _edit() async {
@@ -172,9 +243,41 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  onPressed: _showGiftIdeas,
+                  icon: const Icon(Icons.card_giftcard_outlined),
+                  label: const Text('Gift Ideas'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  onPressed: _copyMessage,
+                  icon: const Icon(Icons.copy_outlined),
+                  label: const Text('Copy Message'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           Card(
             child: Column(
               children: [
+                ListTile(
+                  leading: Icon(Icons.person_outline, color: iconColor),
+                  title: const Text('Person'),
+                  subtitle: Text(_event.name),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.celebration_outlined, color: iconColor),
+                  title: const Text('Occasion'),
+                  subtitle: Text(_event.displayOccasion),
+                ),
+                const Divider(height: 1),
                 ListTile(
                   leading: Icon(Icons.calendar_today_outlined, color: iconColor),
                   title: const Text('Date'),
