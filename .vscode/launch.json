@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Eventecho (Flutter)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "Source-Code",
+      "program": "lib/main.dart"
+    },
+    {
+      "name": "Eventecho (Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "Source-Code",
+      "program": "lib/main.dart",
+      "args": ["-d", "chrome", "--web-port=8080"]
+    },
+    {
+      "name": "Eventecho (Profile)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "Source-Code",
+      "program": "lib/main.dart",
+      "flutterMode": "profile"
+    }
+  ]
+}

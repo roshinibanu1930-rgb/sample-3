@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "Eventecho",
+    "short_name": "Eventecho",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "A reminder app for birthdays, anniversaries, and special dates of friends and family, with gift ideas, message templates, and stored preferences.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
